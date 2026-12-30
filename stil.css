@@ -1,0 +1,54 @@
+:root{--grund:#eef3ea;--karte:#fff;--text:#1f2d27;--leise:#4d5f56;--blatt:#24483a;--rose:#a82a56;--blau:#40549b;--linie:#cfdacb;--schmuck:Georgia,'Noto Serif',serif;--nav:68px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--grund);color:var(--text);font:19px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+h1,h2,h3{font-family:var(--schmuck);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:2.1rem}h2{font-size:1.55rem}h3{font-size:1.3rem}p{margin:.4em 0 0}
+button,.knopf{font:inherit;font-weight:600;min-height:52px;padding:.55em 1.1em;border-radius:12px;border:2px solid var(--blatt);background:transparent;color:var(--blatt);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.haupt{background:var(--blatt);color:#fff}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+#tuer{min-height:100dvh;display:grid;align-items:end;background:linear-gradient(#0000 35%,#10241cd9 75%),url(bilder/balkon.webp) left bottom/cover}
+#schloss{padding:24px 24px calc(32px + env(safe-area-inset-bottom));color:#fff;max-width:520px;width:100%;margin:auto auto 0}
+#schloss h1{font-size:2.7rem;margin-bottom:.5em}
+#schloss>label{display:block}
+#pw{width:100%;font:inherit;font-size:1.25rem;min-height:58px;padding:0 16px;border:0;border-radius:12px;margin:6px 0;background:#fff;color:var(--text)}
+.zeigen{padding:10px 0}.zeigen input{width:24px;height:24px;vertical-align:-5px;margin-right:8px}
+#schloss .haupt{width:100%;background:#fff;color:var(--blatt);border-color:#fff}
+#meldung{min-height:1.5em}
+#raum{max-width:680px;margin:auto;padding-bottom:calc(var(--nav) + 40px + env(safe-area-inset-bottom));outline:0}
+.innen{padding:26px 20px 0}
+nav{position:fixed;inset:auto 0 0;background:var(--blatt);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav a{flex:1;max-width:170px;min-height:var(--nav);display:grid;place-items:center;color:#e4eee6;text-decoration:none;font-size:1rem;border-top:5px solid transparent}
+nav a[aria-current]{color:#fff;font-weight:700;border-color:#f29ab8}
+.titelbild{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:50% 72%;display:block}
+.brief{font-size:1.1rem}.von{font-family:var(--schmuck);font-style:italic;color:var(--rose);font-size:1.2rem}
+.tueren{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 38px}
+.tueren a{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;color:#fff;text-decoration:none}
+.tueren img{width:100%;height:100%;object-fit:cover;display:block}
+.tueren span{position:absolute;inset:auto 0 0;padding:44px 14px 12px;background:linear-gradient(#0000,#0b1d15d9);font:600 1.25rem/1.2 var(--schmuck)}
+.plan{padding:18px 0;border-top:1px solid var(--linie)}
+.plan b{color:var(--leise);font-size:1rem}.plan h3{margin:.1em 0;color:var(--rose)}.plan.blau h3{color:var(--blau)}.plan.gruen h3{color:var(--blatt)}
+.plan .knopf{margin-top:14px}
+details{border-top:1px solid var(--linie);padding:12px 0;margin-top:10px}summary{min-height:44px;font-weight:600;cursor:pointer;display:flex;align-items:center}
+.balkon{position:relative}.balkon>img{width:100%;display:block}
+.balkon h1{position:absolute;top:0;left:0;right:0;padding:24px 20px 60px;color:#fff;background:linear-gradient(#10241ccc,#0000);font-size:2.3rem}
+.punkt{position:absolute;transform:translate(-50%,-50%);background:#fff;border:0;border-radius:30px;box-shadow:0 2px 12px #0006;min-height:48px;padding:.3em 1em}
+.fotos{display:grid;gap:26px;margin-top:22px}
+.fotos button{padding:0;border:0;display:block;width:100%;text-align:left;color:var(--text);font-weight:400}
+.fotos img{width:100%;border-radius:14px;display:block}.fotos span{display:block;padding:8px 2px;font:1.2rem var(--schmuck)}
+.rezept{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--linie);border-radius:0;padding:16px 0;color:var(--text);font-weight:400}
+.rezept img{width:112px;height:96px;object-fit:cover;border-radius:12px}.rezept h3+span{display:block;color:var(--leise);font-size:1rem;line-height:1.4}
+.zettel{background:var(--karte);border-radius:16px;padding:20px;margin-top:30px}
+.zettel ul,.wahl{list-style:none;padding:0;margin:12px 0}
+.zettel li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--linie)}
+.zettel li button{border:0;color:var(--rose);padding:0 6px;font-size:1rem}
+.dazu{display:flex;gap:8px;margin:14px 0}.dazu input{flex:1;min-width:0;font:inherit;padding:0 14px;border:2px solid var(--linie);border-radius:12px;min-height:52px}
+.zettel .haupt{width:100%}
+.wahl label{display:flex;align-items:center;gap:14px;min-height:50px;border-bottom:1px solid var(--linie)}.wahl input{width:26px;height:26px;accent-color:var(--blatt);flex:none}
+dialog{border:0;border-radius:20px;padding:0;width:min(620px,calc(100vw - 24px));max-height:92dvh;color:var(--text);background:var(--karte)}
+dialog::backdrop{background:#0b1d15cc}
+dialog .bild{width:100%;max-height:68dvh;object-fit:contain;background:#14241d;display:block}dialog .essen{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+dialog .innen{padding:20px}dialog ul:not(.wahl){padding-left:1.2em}dialog li{margin:.45em 0}
+.unten{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.unten>*{flex:1}
+.leise{color:var(--leise)}
+@media(min-width:720px){.titelbild{border-radius:0 0 20px 20px;aspect-ratio:4/3}.fotos{grid-template-columns:1fr 1fr}}
+.symbol>img{width:72px;border-radius:16px;float:right;margin-left:14px}.symbol .haupt{width:100%;margin-top:16px;clear:both}dialog ol{padding-left:1.3em}
