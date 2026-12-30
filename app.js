@@ -37,7 +37,8 @@
     },
     balkon: () => `<div class="balkon"><img src="bilder/balkon.webp" alt="Gemalter Balkon mit Rose, Hortensie und Schaukelsitz"><h1>Maggies Balkon</h1>
       <button class="punkt" style="left:24%;top:88%" data-pflanze="rose">Rose</button><button class="punkt" style="left:80%;top:80%" data-pflanze="hortensie">Hortensie</button><button class="punkt" style="left:52%;top:50%" data-pflanze="sitz">Lieblingsplatz</button></div>
-      <div class="innen"><p>Tippe auf die Rose, die Hortensie oder deinen Lieblingsplatz.</p><p class="leise">Dieses Bild ist ausgedacht. Sobald du uns ein Foto schickst, wird es dein echter Balkon.</p></div>`,
+      <div class="innen"><p>Tippe auf die Rose, die Hortensie oder deinen Lieblingsplatz.</p><p class="leise">Dieses Bild ist ausgedacht. Sobald du uns ein Foto schickst, wird es dein echter Balkon.</p><h2 class="absatz">Einmal umsehen</h2><p>Wisch über das Bild nach links oder rechts.</p></div>
+      <div class="rund"><img src="bilder/rund/10.webp" alt="Balkon in 3D mit Schaukelsitz, Rose und Hortensie" draggable="false"><input type="range" min="0" max="20" value="10" aria-label="Blickrichtung"></div>`,
     fotos: () => `<div class="innen"><h1>Unsere Fotos</h1><p class="leise">${esc(I.fototitel)}</p><div class="fotos">${I.fotos.map((f, i) => `<button data-foto="${i}"><img src="${f.src}" alt="" loading="lazy"><span>${esc(f.text)}</span></button>`).join('')}</div></div>`,
     kochen: () => `<div class="innen"><h1>Was kochen wir?</h1><p>Such dir etwas aus. Die Zutaten kommen auf den Einkaufszettel. Alle Rezepte sind für 4 Portionen.</p><p></p>
       ${I.rezepte.map((r) => `<button class="rezept" data-rezept="${r.id}"><img src="bilder/${r.id}.webp" alt=""><span><h3>${esc(r.name)}</h3><span>${esc(r.text)}</span></span></button>`).join('')}
@@ -46,10 +47,20 @@
       <form class="dazu"><input aria-label="Weitere Zutat" placeholder="Noch etwas?" maxlength="80"><button>Dazu</button></form>
       ${zettel.length ? '<button class="haupt" data-senden>An Martin schicken (WhatsApp)</button>' : ''}</section></div>`,
   };
+  function rundblick() {
+    const r = $('.rund'); if (!r) return;
+    const bild = r.querySelector('img'), regler = r.querySelector('input'), alle = [...Array(21)].map((_, i) => { const b = new Image(); b.src = `bilder/rund/${String(i).padStart(2, '0')}.webp`; return b; });
+    const stelle = (n) => { n = Math.max(0, Math.min(20, Math.round(n))); regler.value = n; if (alle[n].complete && alle[n].naturalWidth) bild.src = alle[n].src; else alle[n].onload = () => { if (+regler.value === n) bild.src = alle[n].src; }; };
+    let x0 = null, n0 = 10;
+    bild.addEventListener('pointerdown', (e) => { x0 = e.clientX; n0 = +regler.value; bild.setPointerCapture(e.pointerId); });
+    bild.addEventListener('pointermove', (e) => { if (x0 !== null) stelle(n0 - (e.clientX - x0) / bild.clientWidth * 24); });
+    for (const t of ['pointerup', 'pointercancel']) bild.addEventListener(t, () => { x0 = null; });
+    regler.addEventListener('input', () => stelle(+regler.value));
+  }
   function zeige(halten) {
     if (!I) return;
     const s = seiten[location.hash.slice(1)] ? location.hash.slice(1) : 'home';
-    raum.innerHTML = seiten[s]();
+    raum.innerHTML = seiten[s](); rundblick();
     document.querySelectorAll('nav a').forEach((a) => (a.hash === '#' + s ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (!halten) scrollTo(0, 0);
   }
