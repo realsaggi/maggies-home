@@ -16,12 +16,26 @@
     const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: bytes(e.salt), iterations: e.iter, hash: 'SHA-256' }, basis, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(e.iv) }, k, bytes(e.data))));
   }
+  // Der Film ist eine eigene verschlüsselte Datei und wird erst beim Antippen geladen
+  let schluessel = '', filmUrl = null;
+  async function filmHolen() {
+    if (filmUrl) return filmUrl;
+    const a = await fetch('film.enc.bin?v=' + I.film.kennung); if (!a.ok) throw Error('Netz');
+    const b = new Uint8Array(await a.arrayBuffer()), basis = await crypto.subtle.importKey('raw', new TextEncoder().encode(schluessel), 'PBKDF2', false, ['deriveKey']);
+    const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b.slice(0, 16), iterations: 600000, hash: 'SHA-256' }, basis, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return filmUrl = URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(16, 28) }, k, b.slice(28))], { type: 'video/mp4' }));
+  }
+  async function film(kasten) {
+    if (kasten.dataset.laeuft) return; kasten.dataset.laeuft = 1; const s = kasten.querySelector('span'); s.textContent = 'Der Film wird geholt …';
+    try { const u = await filmHolen(), v = document.createElement('video'); v.src = u; v.poster = I.film.bild; v.controls = v.playsInline = true; v.className = 'kino'; kasten.replaceWith(v); v.focus(); v.play().catch(() => {}); }
+    catch (e) { delete kasten.dataset.laeuft; s.textContent = 'Das hat nicht geklappt. Bitte noch einmal antippen.'; }
+  }
   async function auf(pw, still) {
     $('#meldung').textContent = 'Einen Moment …';
     try { I = await entschluesseln(pw); } catch (e) {
       $('#meldung').textContent = still ? '' : 'Das Passwort passt noch nicht. Achte auf Groß- und Kleinschreibung.'; return;
     }
-    merke('maggie_pw', pw); $('#tuer').hidden = true; $('#haus').hidden = false; zeige();
+    schluessel = pw; merke('maggie_pw', pw); $('#tuer').hidden = true; $('#haus').hidden = false; zeige();
   }
   $('#schloss').addEventListener('submit', (e) => { e.preventDefault(); auf($('#pw').value.trim()); });
   $('#sicht').addEventListener('change', (e) => { $('#pw').type = e.target.checked ? 'text' : 'password'; });
@@ -32,6 +46,7 @@
       return `<img class="titelbild" src="${I.fotos[0].src}" alt="${esc(I.fotos[0].text)}">
       <div class="innen"><h1>${tag}, Maggie</h1><p class="brief">${esc(I.gruss)} ${esc(I.brief)}</p><p class="von">${esc(I.von)}</p>
       <div class="tueren"><a href="#balkon"><img src="bilder/balkon.webp" alt=""><span>Maggies Balkon</span></a><a href="#fotos"><img src="${I.fotos[1].src}" alt=""><span>Unsere Fotos</span></a></div>
+      ${I.film ? `<h2>${esc(I.film.titel)}</h2><p>${esc(I.film.text)}</p><button class="kinokarte" data-kino><img src="${I.film.bild}" alt=""><span>Film ansehen</span></button>` : ''}
       <h2>Was wir vorhaben</h2><p></p>${I.plaene.map((p) => `<section class="plan ${p.art}"><b>${esc(p.wann)}</b><h3>${esc(p.was)}</h3><p>${esc(p.text)}</p>${p.ziel ? `<a class="knopf" href="#${p.ziel}">${esc(p.knopf)}</a>` : ''}</section>`).join('')}
       ${installiert() ? '' : `<section class="plan symbol"><img src="bilder/symbol-192.png" alt=""><h3>Maggies Home als Symbol</h3><p>Dann musst du den Link nicht mehr suchen.</p><button class="haupt" data-symbol>Auf meinen Handybildschirm legen</button></section>`}</div>`;
     },
@@ -76,6 +91,7 @@
     if (e.target === blatt) return blatt.close();
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('zu' in d) blatt.close();
+    else if ('kino' in d) film(b);
     else if ('symbol' in d) { if (angebot) { angebot.prompt(); angebot = null; } else oeffne(`<div class="innen"><h2>So geht es von Hand</h2><ol><li>Oben rechts in Chrome auf die drei Punkte tippen.</li><li>„Zum Startbildschirm hinzufügen“ antippen.</li><li>Mit „Installieren“ oder „Hinzufügen“ bestätigen.</li></ol><p>Sind da keine drei Punkte? Dann öffne den Link bitte in Chrome.</p><div class="unten">${zu}</div></div>`); }
     else if (d.foto) foto(+d.foto);
     else if (d.pflanze) { const p = I.pflanzen[d.pflanze]; oeffne(`<div class="innen"><h2>${esc(p.name)}</h2><p class="leise">${esc(p.sorte)}</p><p>${esc(p.text)}</p>${p.tipps.length ? `<ul>${p.tipps.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}<div class="unten">${zu}</div></div>`); }
